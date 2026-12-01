@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
-/* Tema chiaro soltanto: il tema scuro torna con COD-27 (OMP-57, decisione D3). */
+/* Solo tema chiaro (OMP-57, decisione D3): il tema scuro è fuori ambito, anche per COD-27 (issue #27). */
 :root {
   color-scheme: light;
-  --background: #fafafa;
-  --foreground: #171717;
+  --background: #ffffff;
+  --foreground: #0f172b;
 }
 
 @theme inline {
@@ -14,16 +14,83 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/*
+ * Palette ricavata dal logo (OMP-68, COD-27): classi bg-marca-700, text-marca-900 e così via. Con il
+ * testo bianco: marca-900 11,6:1, marca-800 8,9:1, marca-700 7,0:1. foglia-400 è solo decorativo
+ * (bordo dell'intestazione): mai come colore del testo sul bianco (2,1:1).
+ */
+@theme {
+  --color-marca-50: #eaf4f6;
+  --color-marca-700: #0d6178;
+  --color-marca-800: #0b4f6c;
+  --color-marca-900: #0a3d55;
+  --color-marca-950: #062a3a;
+  --color-foglia-50: #e8f3dc;
+  --color-foglia-400: #8cc63f;
+  /* Fondo tinto (slate-50 con una velatura verde) di righe e riquadri interni alle schede (B4). */
+  --color-velo-50: #eef6ec;
+}
+
+/*
+ * Sfondo diagonale da marca-50 a foglia-50, solo in CSS (OMP-68, B3). Contrasti verificati a mano
+ * all'estremo peggiore (foglia-50): slate-700 9,0:1, marca-950 13,1:1, marca-800 7,8:1, rose-800
+ * 6,9:1. foglia-50 è solo uno sfondo.
+ * B4: html ha un colore pieno (marca-50), così lo sfondo del body non passa alla tela della pagina
+ * (che lo misurerebbe sull'altezza dello schermo e lo ripeterebbe con un taglio netto): la
+ * sfumatura sta sul body, che si allunga con il contenuto, una sola volta e senza ripetizioni.
+ * Nessun background-attachment: fixed (Safari iOS).
+ */
+html {
+  background: var(--color-marca-50);
+}
+
 body {
-  background: var(--background);
+  background: linear-gradient(135deg, var(--color-marca-50), var(--color-foglia-50)) no-repeat;
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-/* Focus sempre visibile per chi naviga da tastiera (NRF_USA_1). */
+/*
+ * Focus sempre visibile per chi naviga da tastiera (NRF_USA_1): contorno marca-900 sugli sfondi
+ * chiari e alone bianco nello scostamento, visibile anche sull'intestazione scura (OMP-68).
+ */
 :focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--color-marca-900);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+/*
+ * Riquadri su sfondo scuro (OMP-68, B3: «La mia sosta»): contorno bianco con alone marca-900, perché
+ * l'anello normale non si vedrebbe su un bottone bianco sopra la sfumatura scura (bianco sul riquadro
+ * almeno 7,0:1). Nel modulo chiaro del prolungamento, dentro il riquadro, torna l'anello normale.
+ */
+.riquadro-scuro :focus-visible {
+  outline-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--color-marca-900);
+}
+
+.riquadro-scuro form :focus-visible {
+  outline-color: var(--color-marca-900);
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+/*
+ * Testo nei riquadri scuri (OMP-68, B4): tutti i discendenti (testo, importi, link, icone) sono
+ * bianchi (≥ 7,0:1 sul punto più chiaro, marca-700), il testo secondario con text-marca-50 resta
+ * marca-50 (≥ 6,3:1). Esclusi badge, bottoni, campi e moduli chiari annidati, che hanno il loro
+ * sfondo e i loro colori.
+ */
+.riquadro-scuro,
+.riquadro-scuro
+  :where(
+    :not(.badge-stato, .badge-stato *, button, button *, input, select, textarea, form, form *)
+  ) {
+  color: #ffffff;
+}
+
+.riquadro-scuro .text-marca-50:not(form *, button *) {
+  color: var(--color-marca-50);
 }
 
 /* Il contenuto principale riceve il focus dal link «Salta al contenuto»: niente contorno sul main. */
@@ -38,9 +105,9 @@ main:focus {
   top: -100px;
   z-index: 50;
   padding: 0.75rem 1rem;
-  border-radius: 0.375rem;
+  border-radius: 0.75rem;
   background: #ffffff;
-  color: #064e3b;
+  color: var(--color-marca-900);
   font-weight: 600;
   text-decoration: underline;
 }
@@ -50,9 +117,96 @@ main:focus {
 }
 
 /*
+ * Pagine pubbliche (OMP-68, B3): sfondo a tutta pagina con la sfumatura del logo; il contenuto sta
+ * nella scheda bianca del main (.pagina-pubblica). Fuori dalla scheda non c'è testo: l'intestazione
+ * ha il suo sfondo.
+ */
+/* B4: come per le altre pagine, colore pieno su html e una sola sfumatura sul body. */
+html:has(.pagina-pubblica) {
+  background: var(--color-marca-900);
+}
+
+body:has(.pagina-pubblica) {
+  background: linear-gradient(
+      160deg,
+      var(--color-marca-900),
+      var(--color-marca-700) 60%,
+      var(--color-foglia-400)
+    )
+    no-repeat;
+}
+
+/*
+ * Scheda (OMP-68, B3, B4): fondo con una sfumatura leggerissima dal bianco a marca-50, cornice di
+ * 2 px sfumata marca-700 → foglia-400 (padding-box/border-box, come la mappa), angoli arrotondati,
+ * ombra leggera colorata e banda superiore decorativa. Testo sul punto peggiore (marca-50):
+ * slate-700 9,3:1, rose-800 7,1:1. Nel livello components, così le classi di Tailwind (p-4,
+ * flex…) restano valide.
+ */
+@layer components {
+  .scheda {
+    position: relative;
+    border: 2px solid transparent;
+    border-radius: 1rem;
+    background:
+      linear-gradient(170deg, #ffffff, var(--color-marca-50)) padding-box,
+      linear-gradient(135deg, var(--color-marca-700), var(--color-foglia-400)) border-box;
+    box-shadow:
+      0 4px 12px -2px rgb(10 61 85 / 0.12),
+      0 1px 3px rgb(10 61 85 / 0.08);
+  }
+
+  .scheda::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    height: 5px;
+    border-radius: 1rem 1rem 0 0;
+    background: linear-gradient(to right, var(--color-marca-700), var(--color-foglia-400));
+    pointer-events: none;
+  }
+}
+
+/*
+ * Righe degli elenchi (OMP-68, B3): barra laterale nel colore del tono del simbolo della riga, in
+ * aggiunta a simbolo e testo (1.4.1). Il tono si legge dal data-tono già presente sul simbolo;
+ * senza simbolo (permessi da verificare) la barra è marca-700.
+ */
+.riga-con-tono {
+  border-left: 6px solid var(--color-marca-700);
+}
+
+.riga-con-tono:has(.legenda-simbolo[data-tono="verde"]) {
+  border-left-color: #00755a;
+}
+
+.riga-con-tono:has(.legenda-simbolo[data-tono="rosso"]) {
+  border-left-color: #a4133c;
+}
+
+.riga-con-tono:has(.legenda-simbolo[data-tono="arancione"]) {
+  border-left-color: #8a5a00;
+}
+
+.riga-con-tono:has(.legenda-simbolo[data-tono="grigio"]) {
+  border-left-color: #4b5563;
+}
+
+.riga-con-tono:has(.legenda-simbolo[data-tono="blu"]) {
+  border-left-color: #005a9c;
+}
+
+.riga-con-tono:has(.legenda-simbolo[data-tono="viola"]) {
+  border-left-color: #a3367a;
+}
+
+/*
  * Marker della mappa e simboli della legenda (OMP-58): il colore indica lo stato, ma il simbolo del
- * tipo e quello dello stato restano leggibili senza colore (NRF_USA_1). Colori con contrasto AA sul
- * testo bianco.
+ * tipo e quello dello stato restano leggibili senza colore (NRF_USA_1). Dalla OMP-68 i toni sono
+ * almeno 5,6:1 con il testo bianco e più distanti tra loro nelle simulazioni delle discromatopsie
+ * (Machado 2009, ΔE2000 minimo tra le coppie da 0,4 a 6,7); i nomi dei toni non cambiano.
  */
 .marcatore-contenitore {
   background: transparent;
@@ -76,7 +230,7 @@ main:focus {
 }
 
 .marcatore--selezionato {
-  outline: 4px solid #1d4ed8;
+  outline: 4px solid var(--color-marca-950);
   outline-offset: 1px;
 }
 
@@ -89,10 +243,10 @@ main:focus {
   height: 18px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #3f3f46;
+  border: 1px solid #314158;
   border-radius: 9999px;
   background: #ffffff;
-  color: #18181b;
+  color: #0f172b;
   font-size: 11px;
 }
 
@@ -102,52 +256,53 @@ main:focus {
   height: 1.75rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid #52525b;
+  border: 1px solid #45556c;
   border-radius: 9999px;
   background: #ffffff;
-  color: #18181b;
+  color: #0f172b;
   font-weight: 700;
 }
 
 .marcatore[data-tono="verde"],
 .legenda-simbolo[data-tono="verde"] {
-  background: #047857;
+  background: #00755a;
   color: #ffffff;
 }
 
 .marcatore[data-tono="rosso"],
 .legenda-simbolo[data-tono="rosso"] {
-  background: #b91c1c;
+  background: #a4133c;
   color: #ffffff;
 }
 
 .marcatore[data-tono="arancione"],
 .legenda-simbolo[data-tono="arancione"] {
-  background: #c2410c;
+  background: #8a5a00;
   color: #ffffff;
 }
 
 .marcatore[data-tono="grigio"],
 .legenda-simbolo[data-tono="grigio"] {
-  background: #52525b;
+  background: #4b5563;
   color: #ffffff;
 }
 
 .marcatore[data-tono="blu"],
 .legenda-simbolo[data-tono="blu"] {
-  background: #1d4ed8;
+  background: #005a9c;
   color: #ffffff;
 }
 
 /* OMP-59: motivo «targa non corrispondente» nella mappa delle segnalazioni. */
 .marcatore[data-tono="viola"],
 .legenda-simbolo[data-tono="viola"] {
-  background: #6d28d9;
+  background: #a3367a;
   color: #ffffff;
 }
 
 /* Il marker con il focus da tastiera ha lo stesso contorno del resto dell'interfaccia. */
 .leaflet-marker-icon:focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--color-marca-900);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px #ffffff;
 }
