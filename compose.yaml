@@ -1,0 +1,33 @@
+# Avvio locale con Docker (OMP-69): docker compose up --build.
+# Tutti i valori qui sotto sono valori di prova solo per l'uso locale: non sono segreti e non
+# coincidono con quelli di Vercel o Neon.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: omnipark
+      POSTGRES_PASSWORD: omnipark_locale
+      POSTGRES_DB: omnipark
+    volumes:
+      - omnipark-dati:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U omnipark -d omnipark"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Database del servizio db, senza SSL.
+      DATABASE_URL: postgres://omnipark:omnipark_locale@db:5432/omnipark
+      # Token di prova per i simulatori in locale, diverso da quello di Vercel.
+      SIMULATORE_TOKEN: token-locale-di-prova
+    ports:
+      - "3000:3000"
+
+volumes:
+  omnipark-dati:
