@@ -1,0 +1,9 @@
+node_modules
+.next
+.env*
+.git
+.simulatori
+coverage
+e2e-report
+e2e-risultati
+tsconfig.tsbuildinfo

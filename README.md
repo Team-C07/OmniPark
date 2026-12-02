@@ -69,6 +69,35 @@ Questa configurazione vale per lo sviluppo in locale. Anteprime e produzione su 
 | Automobilista            | `giulia.romano@omnipark.example`  | —         | `Demo-Automobilista-2026` |
 | Automobilista            | `davide.conte@omnipark.example`   | —         | `Demo-Automobilista-2026` |
 
+### Avvio locale con Docker
+
+Per provare OmniPark sul proprio computer senza account esterni né file `.env`: servono solo Git e Docker con Docker Compose (e Node.js 26 per i simulatori). Il rilascio su Vercel non cambia.
+
+```bash
+git clone https://github.com/Team-C07/OmniPark.git
+cd OmniPark
+docker compose up --build
+```
+
+`compose.yaml` avvia due servizi: `db` (PostgreSQL 17, dati in un volume persistente) e `app`, che attende il database, applica le migrazioni (schema, dati di esempio, password dell'amministratore) e avvia l'applicazione su http://localhost:3000. Si accede con le credenziali dimostrative della tabella qui sopra. Le credenziali del database e `SIMULATORE_TOKEN` in `compose.yaml` sono valori di prova solo per l'uso locale, diversi da quelli di Vercel.
+
+| Operazione                      | Comando                        |
+| :------------------------------ | :----------------------------- |
+| avvio in background             | `docker compose up --build -d` |
+| arresto (i dati restano)        | `docker compose down`          |
+| azzeramento dei dati            | `docker compose down -v`       |
+| riavvio della sola applicazione | `docker compose restart app`   |
+| log dell'applicazione           | `docker compose logs app`      |
+
+**Simulatori.** Si lanciano dal terminale come oggi, con il token di prova e senza `.env` (in PowerShell: `$env:SIMULATORE_TOKEN="token-locale-di-prova"` e poi il comando `node`). Per esempio, il simulatore dei sensori che rende disponibili gli stalli del dataset:
+
+```bash
+SIMULATORE_TOKEN=token-locale-di-prova node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \
+  src/simulators/sensori.ts --url http://localhost:3000 --casuale --quante 0
+```
+
+Il simulatore ANPR si lancia allo stesso modo con `src/simulators/anpr.ts` e le sue opzioni (`--scenario <file>` o `--dataset <file>`). L'applicazione va aperta su `localhost`: il cookie di sessione è `Secure` e i browser lo accettano su HTTP solo per `localhost`, non dall'indirizzo di rete del computer.
+
 ## Comandi
 
 | Comando                 | Cosa fa                                         |
