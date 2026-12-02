@@ -117,26 +117,6 @@ main:focus {
 }
 
 /*
- * Pagine pubbliche (OMP-68, B3): sfondo a tutta pagina con la sfumatura del logo; il contenuto sta
- * nella scheda bianca del main (.pagina-pubblica). Fuori dalla scheda non c'è testo: l'intestazione
- * ha il suo sfondo.
- */
-/* B4: come per le altre pagine, colore pieno su html e una sola sfumatura sul body. */
-html:has(.pagina-pubblica) {
-  background: var(--color-marca-900);
-}
-
-body:has(.pagina-pubblica) {
-  background: linear-gradient(
-      160deg,
-      var(--color-marca-900),
-      var(--color-marca-700) 60%,
-      var(--color-foglia-400)
-    )
-    no-repeat;
-}
-
-/*
  * Scheda (OMP-68, B3, B4): fondo con una sfumatura leggerissima dal bianco a marca-50, cornice di
  * 2 px sfumata marca-700 → foglia-400 (padding-box/border-box, come la mappa), angoli arrotondati,
  * ombra leggera colorata e banda superiore decorativa. Testo sul punto peggiore (marca-50):
