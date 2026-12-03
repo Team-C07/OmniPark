@@ -143,7 +143,7 @@ export function PanoramicaEnti() {
                     {riga.celle.map((cella, i) => (
                       <td
                         key={i}
-                        className="rounded-xl bg-marca-50 px-4 py-3 text-right text-xl font-semibold text-marca-900 tabular-nums"
+                        className="rounded-xl border border-marca-700 bg-white px-4 py-3 text-right text-xl font-semibold text-marca-900 tabular-nums"
                       >
                         {cella}
                       </td>
