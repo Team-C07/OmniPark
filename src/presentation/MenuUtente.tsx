@@ -40,7 +40,8 @@ export function MenuUtente() {
 
   async function esci() {
     setInUscita(true);
-    // Il cookie lo cancella la risposta; si torna all'accesso anche se la chiamata fallisce.
+    // Il cookie lo cancella la risposta; si torna alla pagina di benvenuto «/» (OMP-73) anche se la
+    // chiamata fallisce.
     await chiamaApi("/api/auth/uscita", { method: "POST" }, {});
     // Caricamento completo (vaiAllAccesso): non deve restare nulla dell'utente precedente.
     vaiAllAccesso();

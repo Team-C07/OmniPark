@@ -579,8 +579,8 @@ describe("OMP-48 · cp_apiAccesso", () => {
     verificaRedirect(await chiamaProxy("/admin/ausiliari", cookie), "/accesso-negato");
   });
 
-  it("ISSUE_28 · TF-ACC-41 · proxy su / senza cookie → redirect a /accesso", async () => {
-    verificaRedirect(await chiamaProxy("/"), "/accesso");
+  it("ISSUE_28 · TF-ACC-41 · proxy su / senza cookie → nessun redirect (pagina di benvenuto)", async () => {
+    verificaNessunRedirect(await chiamaProxy("/"));
   });
 
   it("RF_AUTH_4 · TF-ACC-42 · proxy su / con il cookie di Marco Rossi → redirect a /mappa", async () => {

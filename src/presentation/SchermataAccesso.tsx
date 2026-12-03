@@ -4,7 +4,7 @@
 // poi schermata iniziale del ruolo (o la pagina di ?da=, se è dell'area del ruolo).
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type MouseEvent } from "react";
 import { Avviso } from "./Avviso.tsx";
 import { Bottone } from "./Bottone.tsx";
 import { Campo } from "./Campo.tsx";
@@ -12,7 +12,7 @@ import { destinazioneDopoAccesso, schermataIniziale } from "./logica/navigazione
 import { CAMPI_ACCESSO, CAMPI_REGISTRAZIONE, chiamaApi } from "./logica/risposteApi.ts";
 import { validaAccesso, validaRegistrazione } from "./logica/validazione.ts";
 
-type Vista = "accesso" | "registrazione";
+export type Vista = "accesso" | "registrazione";
 type NomeCampo = "email" | "password" | "targa";
 type Errori = Partial<Record<NomeCampo | "generale", string>>;
 
@@ -22,7 +22,21 @@ function ruoloDellaRisposta(dati: unknown): string {
   return (dati as { utente: { ruolo: string } }).utente.ruolo;
 }
 
-export function SchermataAccesso({ vista }: { vista: Vista }) {
+/**
+ * Con `onCambiaVista` (pannello della pagina di benvenuto, OMP-73) i link «Registrati» e «Annulla e
+ * torna all'accesso» cambiano vista invece di navigare; `prefissoId` distingue gli id dei campi da
+ * quelli di /accesso, che con cacheComponents può restare nascosta nel DOM. Senza le due prop il
+ * comportamento è quello di /accesso e /registrazione.
+ */
+export function SchermataAccesso({
+  vista,
+  prefissoId = "",
+  onCambiaVista,
+}: {
+  vista: Vista;
+  prefissoId?: string;
+  onCambiaVista?: (vista: Vista) => void;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,7 +51,7 @@ export function SchermataAccesso({ vista }: { vista: Vista }) {
       return false;
     }
     setErrori(erroriCampi);
-    document.getElementById(`${vista}-${primo}`)?.focus();
+    document.getElementById(`${prefissoId}${vista}-${primo}`)?.focus();
     return true;
   }
 
@@ -100,6 +114,14 @@ export function SchermataAccesso({ vista }: { vista: Vista }) {
     );
   }
 
+  /** Nel pannello il link cambia vista senza navigare; altrimenti è un link normale. */
+  function cambiaVista(evento: MouseEvent<HTMLAnchorElement>, verso: Vista) {
+    if (onCambiaVista) {
+      evento.preventDefault();
+      onCambiaVista(verso);
+    }
+  }
+
   const registrazione = vista === "registrazione";
   return (
     <form
@@ -112,7 +134,7 @@ export function SchermataAccesso({ vista }: { vista: Vista }) {
     >
       {errori.generale ? <Avviso tipo="errore">{errori.generale}</Avviso> : null}
       <Campo
-        id={`${vista}-email`}
+        id={`${prefissoId}${vista}-email`}
         etichetta="Email"
         type="email"
         autoComplete="email"
@@ -121,7 +143,7 @@ export function SchermataAccesso({ vista }: { vista: Vista }) {
         errore={errori.email}
       />
       <Campo
-        id={`${vista}-password`}
+        id={`${prefissoId}${vista}-password`}
         etichetta="Password"
         type="password"
         autoComplete={registrazione ? "new-password" : "current-password"}
@@ -132,7 +154,7 @@ export function SchermataAccesso({ vista }: { vista: Vista }) {
       />
       {registrazione ? (
         <Campo
-          id="registrazione-targa"
+          id={`${prefissoId}registrazione-targa`}
           etichetta="Targa del tuo veicolo"
           autoComplete="off"
           autoCapitalize="characters"
@@ -156,6 +178,7 @@ export function SchermataAccesso({ vista }: { vista: Vista }) {
           {/* annulla() di SD_AUTH_1: si torna all'accesso senza registrare nulla. */}
           <Link
             href="/accesso"
+            onClick={(evento) => cambiaVista(evento, "accesso")}
             className="font-semibold text-marca-800 underline decoration-2 underline-offset-2 hover:text-marca-950"
           >
             Annulla e torna all&apos;accesso
@@ -166,6 +189,7 @@ export function SchermataAccesso({ vista }: { vista: Vista }) {
           Non hai un account?{" "}
           <Link
             href="/registrazione"
+            onClick={(evento) => cambiaVista(evento, "registrazione")}
             className="font-semibold text-marca-800 underline decoration-2 underline-offset-2 hover:text-marca-950"
           >
             Registrati

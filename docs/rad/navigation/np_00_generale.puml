@@ -13,8 +13,9 @@ skinparam state {
   BorderColor<<errore>> #D97724
 }
 
-title NP_00 · Navigation Path generale\nDa ogni schermata dopo l'accesso: menu utente → esci → MU_1 (UC_AUTH_4)
+title NP_00 · Navigation Path generale\nDa ogni schermata dopo l'accesso: menu utente → esci → Benvenuto (UC_AUTH_4)
 
+state "Benvenuto\nlogo, nome e motto" as Benvenuto <<schermata>>
 state "MU_1\nAccesso\nemail e password" as Accesso <<schermata>>
 state "MU_1\nRegistrazione\nemail, password, targa · UC_AUTH_1" as Registrazione <<pannello>>
 state "MU_2\nMappa degli stalli\nhome Automobilista" as Mappa <<schermata>>
@@ -24,7 +25,13 @@ state "MU_5\nPanoramica degli enti\nhome Amministratore" as Panoramica <<scherma
 state "MU_6\nGestione degli Ausiliari" as GestAus <<schermata>>
 state "Credenziali errate\no account disattivato" as ErrAccesso <<errore>>
 
-[*] --> Accesso : apertura di OmniPark
+[*] --> Benvenuto : apertura di OmniPark\nsenza sessione
+Benvenuto --> Accesso : accedi
+Benvenuto --> Registrazione : registrati
+note right of Benvenuto
+  Accedi e Registrati aprono MU_1 in un pannello
+  sulla stessa pagina; Chiudi torna qui
+end note
 Accesso --> Registrazione : nuovo utente
 Registrazione --> Accesso : annulla
 Registrazione --> Mappa : registrazione completata

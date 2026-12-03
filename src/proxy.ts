@@ -1,6 +1,7 @@
 // Controllo ottimistico delle pagine protette (OMP-48, OMP-57). Senza una sessione valida porta su
 // /accesso, con il ruolo di un'altra area su /accesso-negato (pagina 403). Su "/" porta alla
-// schermata iniziale del ruolo, o su /accesso senza sessione. Il controllo vero lo fa ogni route
+// schermata iniziale del ruolo; senza sessione lascia passare verso la pagina di benvenuto
+// (OMP-73). Il controllo vero lo fa ogni route
 // API con richiediSessione: il proxy non sostituisce l'autorizzazione e non tocca /api. Se la
 // verifica della sessione fallisce per un errore del database, porta su /accesso: non lascia mai
 // passare e non risponde mai 500. Aree e ruoli vengono da src/presentation/logica/navigazione.ts.
@@ -35,7 +36,7 @@ export async function proxy(richiesta: NextRequest): Promise<NextResponse> {
   if (percorso === "/") {
     const ruolo = await ruoloDellaSessione(richiesta);
     return ruolo === null
-      ? versoAccesso(richiesta, false)
+      ? NextResponse.next()
       : NextResponse.redirect(new URL(schermataIniziale(ruolo), richiesta.url));
   }
   const ruoloAtteso = ruoloDellArea(percorso);

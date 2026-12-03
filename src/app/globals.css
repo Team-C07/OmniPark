@@ -286,3 +286,816 @@ main:focus {
   outline-offset: 2px;
   box-shadow: 0 0 0 2px #ffffff;
 }
+
+/*
+ * Pagina di benvenuto (OMP-73, issue #30), dal prototipo approvato. Tutto sta sotto
+ * .benvenuto, un contenitore fisso a tutto schermo: html e body non cambiano (OMP-72), e con
+ * cacheComponents la pagina nascosta da Activity non disegna nulla. I toni accesi degli stalli
+ * (verde, rosso, blu, rosa) sono solo decorativi, sul canvas; i testi sono bianco, marca-50 o
+ * foglia su fondo scuro, e marca-950 sul verde del bottone principale (≥ 6,5:1).
+ */
+.benvenuto {
+  --benvenuto-notte: #03141d;
+  /* Altezza della testata (1rem + logo 34 px + 1rem): spazio libero in cima al contenuto. */
+  --benvenuto-testata: calc(env(safe-area-inset-top) + 4.25rem);
+  --benvenuto-cx: 50%;
+  --benvenuto-cy: 36%;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--benvenuto-notte);
+  color: #ffffff;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 1024px) {
+  .benvenuto {
+    --benvenuto-cx: 68%;
+    --benvenuto-cy: 50%;
+  }
+}
+
+/* Scena 3D: canvas della città inclinato in prospettiva, ruotato dal ciclo con --rz e --tx. */
+.benvenuto-scena {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  perspective: 1000px;
+  perspective-origin: var(--benvenuto-cx) var(--benvenuto-cy);
+}
+
+.benvenuto-piano {
+  position: absolute;
+  left: var(--benvenuto-cx);
+  top: var(--benvenuto-cy);
+  width: 1500px;
+  height: 1500px;
+  margin: -750px 0 0 -750px;
+  transform: rotateX(var(--tx, 56deg)) rotateZ(var(--rz, 0deg)) scale(var(--sc, 1));
+  transform-style: preserve-3d;
+  opacity: 0;
+  filter: blur(18px);
+  transition:
+    opacity 1.6s ease,
+    filter 1.8s ease;
+}
+
+.benvenuto-pronto .benvenuto-piano {
+  opacity: 1;
+  filter: none;
+}
+
+.benvenuto-piano canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 68%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 68%);
+}
+
+.benvenuto-velo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      60% 45% at var(--benvenuto-cx) var(--benvenuto-cy),
+      transparent 0%,
+      rgba(3, 20, 29, 0.35) 60%,
+      rgba(3, 20, 29, 0.85) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(3, 20, 29, 0.7) 0%,
+      transparent 18%,
+      transparent 45%,
+      rgba(3, 20, 29, 0.92) 72%,
+      var(--benvenuto-notte) 100%
+    );
+}
+
+@media (min-width: 1024px) {
+  .benvenuto-velo {
+    background:
+      radial-gradient(
+        55% 60% at var(--benvenuto-cx) var(--benvenuto-cy),
+        transparent 0%,
+        rgba(3, 20, 29, 0.3) 65%,
+        rgba(3, 20, 29, 0.9) 100%
+      ),
+      linear-gradient(
+        to right,
+        var(--benvenuto-notte) 0%,
+        rgba(3, 20, 29, 0.92) 30%,
+        rgba(3, 20, 29, 0.2) 52%,
+        transparent 70%
+      );
+  }
+}
+
+.benvenuto-grana {
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: benvenuto-grana 1.2s steps(4) infinite;
+}
+
+@keyframes benvenuto-grana {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-3%, 2%);
+  }
+  50% {
+    transform: translate(2%, -3%);
+  }
+  75% {
+    transform: translate(-2%, -1%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* Segnaposto sopra il radar. */
+.benvenuto-pin {
+  position: absolute;
+  left: var(--benvenuto-cx);
+  top: var(--benvenuto-cy);
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s 1.2s;
+}
+
+.benvenuto-pronto .benvenuto-pin {
+  opacity: 1;
+}
+
+.benvenuto-ombra {
+  position: absolute;
+  left: -26px;
+  top: -8px;
+  width: 52px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(rgba(140, 198, 63, 0.55), transparent 70%);
+  animation: benvenuto-ombra 2.4s ease-in-out infinite;
+}
+
+.benvenuto-goccia {
+  position: absolute;
+  left: -23px;
+  top: -74px;
+  width: 46px;
+  height: 58px;
+  filter: drop-shadow(0 0 18px rgba(140, 198, 63, 0.7));
+  animation: benvenuto-galleggia 2.4s ease-in-out infinite;
+}
+
+@keyframes benvenuto-galleggia {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes benvenuto-ombra {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.7);
+    opacity: 0.55;
+  }
+}
+
+/* Notifiche decorative sulla scena (create dal ciclo, aria-hidden). */
+.benvenuto-notifica {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.8rem 0.45rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(6, 42, 58, 0.72);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) translateY(10px) scale(0.9);
+  transition:
+    opacity 0.45s ease,
+    transform 0.6s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.benvenuto-notifica.vivo {
+  opacity: 1;
+  transform: translate(-50%, -50%) translateY(0) scale(1);
+}
+
+.benvenuto-notifica i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 currentColor;
+  animation: benvenuto-battito 1.6s infinite;
+}
+
+.benvenuto-notifica small {
+  font-size: inherit;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+@keyframes benvenuto-battito {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+
+/* Testata: marchio e indicatore «Live». */
+.benvenuto-testata {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 1rem) 1.25rem 1rem;
+}
+
+.benvenuto-marchio {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.benvenuto-marchio img {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.benvenuto-live {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid rgba(140, 198, 63, 0.35);
+  border-radius: 999px;
+  background: rgba(140, 198, 63, 0.12);
+  color: var(--color-foglia-50);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.benvenuto-live i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-foglia-400);
+  color: var(--color-foglia-400);
+  animation: benvenuto-battito 1.4s infinite;
+}
+
+/*
+ * Contenuto: in basso sul telefono, a sinistra da 1024 px. max-height e overflow-y: con poco spazio
+ * in altezza (telefono in orizzontale, zoom) il contenuto scorre invece di essere tagliato. In cima
+ * lascia libera l'altezza della testata; ai lati e in basso 1,5rem, così il contenitore che scorre
+ * non ritaglia l'alone di «Accedi», le ombre e i contorni del focus (OMP-73).
+ */
+.benvenuto-contenuto {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  max-width: 35rem;
+  max-height: 100%;
+  margin: 0 auto;
+  padding: var(--benvenuto-testata) 1.5rem calc(env(safe-area-inset-bottom) + 1.5rem);
+  overflow-y: auto;
+}
+
+@media (min-width: 1024px) {
+  .benvenuto-contenuto {
+    left: calc(6vw - 1.5rem);
+    right: auto;
+    top: 0;
+    bottom: 0;
+    justify-content: safe center;
+    gap: 1.6rem;
+    max-width: min(44rem, 44vw);
+    margin: 0;
+    padding: var(--benvenuto-testata) 1.5rem 1.5rem;
+  }
+}
+
+.benvenuto-motto {
+  /* Dimensionato anche sull'altezza: con finestre basse il titolo non spinge fuori il resto. */
+  font-size: clamp(2.4rem, min(10.5vw, 9vh), 5.6rem);
+  font-weight: 850;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+@media (min-width: 1024px) {
+  /* Due righe («Trova posto.» / «Libera la città.»): font e colonna crescono insieme con vw. */
+  .benvenuto-motto {
+    font-size: min(5rem, 4.6vw, 9.5vh);
+  }
+}
+
+.benvenuto-riga {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+.benvenuto-parola {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(110%) rotate(6deg);
+  transition:
+    transform 1s cubic-bezier(0.2, 0.9, 0.2, 1),
+    opacity 0.8s;
+}
+
+.benvenuto-pronto .benvenuto-parola {
+  opacity: 1;
+  transform: none;
+}
+
+.benvenuto-luce {
+  background: linear-gradient(
+    100deg,
+    var(--color-foglia-400) 0%,
+    #ffffff 22%,
+    var(--color-foglia-400) 44%,
+    #5fd3a5 66%,
+    var(--color-foglia-400) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: benvenuto-scorri 6s linear infinite;
+}
+
+@keyframes benvenuto-scorri {
+  to {
+    background-position: -250% 0;
+  }
+}
+
+.benvenuto-sotto {
+  max-width: 28rem;
+  font-size: clamp(1rem, 3.8vw, 1.2rem);
+  line-height: 1.5;
+  color: rgba(234, 244, 246, 0.86);
+}
+
+.benvenuto-comparsa {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.9s,
+    transform 0.9s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.benvenuto-pronto .benvenuto-comparsa {
+  opacity: 1;
+  transform: none;
+}
+
+/*
+ * Nastro delle finalità: elenco doppio che scorre; la seconda copia è aria-hidden. Si ferma con il
+ * mouse, con il focus e con un tocco (data-fermo, WCAG 2.2.2). La maschera sfumata sta sulla fascia
+ * interna, così non taglia il contorno del focus del contenitore.
+ */
+.benvenuto-nastro {
+  flex: none;
+  border-radius: 1rem;
+  cursor: pointer;
+}
+
+.benvenuto .benvenuto-nastro:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.benvenuto-nastro-fascia {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.benvenuto-nastro ul {
+  display: flex;
+  gap: 0.6rem;
+  width: max-content;
+  list-style: none;
+  animation: benvenuto-nastro 26s linear infinite;
+}
+
+.benvenuto-nastro:hover ul,
+.benvenuto-nastro:focus ul,
+.benvenuto-nastro[data-fermo] ul {
+  animation-play-state: paused;
+}
+
+.benvenuto-nastro li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.benvenuto-nastro svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+@keyframes benvenuto-nastro {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Bottoni di apertura del pannello. */
+.benvenuto-azioni {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+@media (min-width: 480px) {
+  .benvenuto-azioni {
+    flex-direction: row;
+  }
+
+  .benvenuto-azioni .benvenuto-cta {
+    flex: 1;
+    width: auto;
+  }
+}
+
+.benvenuto-cta {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  height: 3.6rem;
+  padding: 0 1.6rem;
+  border: 0;
+  border-radius: 1.1rem;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1),
+    box-shadow 0.3s;
+}
+
+.benvenuto-cta:active {
+  transform: scale(0.97);
+}
+
+.benvenuto-cta-primo {
+  color: var(--color-marca-950);
+  background: linear-gradient(135deg, #b4e36f, var(--color-foglia-400) 55%, #5fbf6a);
+  box-shadow:
+    0 10px 40px -8px rgba(140, 198, 63, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.benvenuto-cta-primo:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 18px 50px -8px rgba(140, 198, 63, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* Riflesso dentro .benvenuto-bagliore, che lo ritaglia sugli angoli arrotondati. */
+.benvenuto-bagliore {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.benvenuto-bagliore::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  animation: benvenuto-brilla 3.2s ease-in-out 2s infinite;
+}
+
+@keyframes benvenuto-brilla {
+  0%,
+  60% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+/* Alone che si espande e svanisce intorno al bottone principale. */
+.benvenuto-cta-primo::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -2;
+  border: 2px solid var(--color-foglia-400);
+  border-radius: 1.2rem;
+  animation: benvenuto-alone 2.6s ease-out infinite;
+}
+
+@keyframes benvenuto-alone {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12, 1.35);
+  }
+}
+
+.benvenuto-cta-primo svg {
+  transition: transform 0.3s;
+}
+
+.benvenuto-cta-primo:hover svg {
+  transform: translateX(4px);
+}
+
+.benvenuto-cta-secondo {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.benvenuto-cta-secondo:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.benvenuto .benvenuto-cta:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Pannello: <dialog> trasparente, il foglio bianco sale dal basso (al centro da 1024 px). */
+.benvenuto-pannello {
+  width: 100%;
+  max-width: 30rem;
+  max-height: 92dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+@media (min-width: 1024px) {
+  .benvenuto-pannello {
+    margin: auto;
+  }
+}
+
+.benvenuto-pannello::backdrop {
+  background: rgba(3, 20, 29, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.benvenuto-pannello.aperto::backdrop {
+  opacity: 1;
+}
+
+.benvenuto-foglio {
+  max-height: 92dvh;
+  padding: 0.6rem 1.5rem calc(env(safe-area-inset-bottom) + 1.5rem);
+  overflow-y: auto;
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: #ffffff;
+  color: var(--color-marca-950);
+  transform: translateY(105%);
+  transition: transform 0.6s cubic-bezier(0.2, 1.25, 0.35, 1);
+  touch-action: pan-y;
+}
+
+@media (min-width: 1024px) {
+  .benvenuto-foglio {
+    border-radius: 1.75rem;
+    opacity: 0;
+    transform: translateY(40px) scale(0.94);
+    transition:
+      transform 0.6s cubic-bezier(0.2, 1.25, 0.35, 1),
+      opacity 0.35s;
+  }
+}
+
+.benvenuto-pannello.aperto .benvenuto-foglio {
+  opacity: 1;
+  transform: none;
+}
+
+/* Maniglia: area di presa più alta della barra visibile; touch-action per il trascinamento. */
+.benvenuto-maniglia {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 5px;
+  margin: 0.2rem auto 1rem;
+  border-radius: 99px;
+  background: #cbd5e1;
+  cursor: grab;
+  touch-action: none;
+}
+
+.benvenuto-maniglia::before {
+  content: "";
+  position: absolute;
+  inset: -12px -24px;
+}
+
+.benvenuto-testa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.benvenuto-testa h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.benvenuto-chiudi {
+  padding: 0.5rem 0.9rem;
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: #f1f5f9;
+  color: var(--color-marca-900);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Selettore Accedi / Registrati con il cursore che scorre. */
+.benvenuto-schede {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 1rem 0 1.25rem;
+  padding: 0.3rem;
+  border-radius: 1rem;
+  background: #eef2f5;
+}
+
+.benvenuto-schede button {
+  position: relative;
+  z-index: 1;
+  padding: 0.65rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: none;
+  color: #334155;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.benvenuto-schede button[aria-selected="true"] {
+  color: var(--color-marca-950);
+}
+
+.benvenuto-cursore {
+  position: absolute;
+  top: 0.3rem;
+  bottom: 0.3rem;
+  left: 0.3rem;
+  width: calc(50% - 0.3rem);
+  border-radius: 0.8rem;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(6, 42, 58, 0.12);
+  transition: transform 0.45s cubic-bezier(0.2, 1.25, 0.35, 1);
+}
+
+.benvenuto-schede[data-vista="registrazione"] .benvenuto-cursore {
+  transform: translateX(100%);
+}
+
+.benvenuto-modulo {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/*
+ * Finestre basse (computer con 600-720 px di altezza): spaziature e frase più compatte. In fondo,
+ * dopo le regole che sostituisce.
+ */
+@media (max-height: 720px) {
+  .benvenuto-contenuto {
+    gap: 1rem;
+  }
+
+  .benvenuto-sotto {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .benvenuto-nastro li {
+    padding: 0.45rem 0.85rem;
+  }
+
+  .benvenuto-cta {
+    height: 3.2rem;
+  }
+}
+
+/* Riduzione del movimento: un solo fotogramma fermo, tutto visibile. */
+@media (prefers-reduced-motion: reduce) {
+  .benvenuto *,
+  .benvenuto *::before,
+  .benvenuto *::after,
+  .benvenuto-pannello::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .benvenuto-piano,
+  .benvenuto-pin,
+  .benvenuto-parola,
+  .benvenuto-comparsa {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none;
+  }
+
+  .benvenuto-piano {
+    transform: rotateX(56deg);
+  }
+}
