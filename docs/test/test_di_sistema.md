@@ -303,16 +303,16 @@ La segnalazione nasce `Chiusa` e non compare sulla mappa delle segnalazioni; il 
 - **Precondizioni:** Automobilista nuovo registrato dalle API; Ausiliari del dataset.
 - **Passi ed esito atteso:**
 
-| #   | Passo                                                       | Esito atteso                                                                        |
-| :-- | :---------------------------------------------------------- | :---------------------------------------------------------------------------------- |
-| 1   | Senza sessione apre `/mappa`                                | Si apre `/accesso?da=%2Fmappa`                                                      |
-| 2   | Accede con l'email dell'Automobilista e una password errata | Accesso negato con un messaggio che non indica quale dato è sbagliato (2.a1)        |
-| 3   | Accede come Automobilista con la password giusta            | Si apre `/mappa`, la schermata iniziale del ruolo (passo 3)                         |
-| 4   | Apre `/ausiliario`                                          | Si apre `/accesso-negato` (NRF_SIC_1)                                               |
-| 5   | «Esci», poi apre `/mappa`                                   | Dopo l'uscita si apre `/accesso`; `/mappa` riporta su `/accesso?da=%2Fmappa` (3.a1) |
-| 6   | Accede come Paolo Ferri                                     | Si apre `/ausiliario`; il menu indica Ausiliario del Traffico e l'ente              |
-| 7   | Apre `/mappa`                                               | Si apre `/accesso-negato`                                                           |
-| 8   | Esce e accede come Luca Russo (disattivato)                 | Accesso negato con il messaggio dell'account disattivato (2.a2); nessuna sessione   |
+| #   | Passo                                                       | Esito atteso                                                                                                                 |
+| :-- | :---------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Senza sessione apre `/mappa`                                | Si apre `/accesso?da=%2Fmappa`                                                                                               |
+| 2   | Accede con l'email dell'Automobilista e una password errata | Accesso negato con un messaggio che non indica quale dato è sbagliato (2.a1)                                                 |
+| 3   | Accede come Automobilista con la password giusta            | Si apre `/mappa`, la schermata iniziale del ruolo (passo 3)                                                                  |
+| 4   | Apre `/ausiliario`                                          | Si apre `/accesso-negato` (NRF_SIC_1)                                                                                        |
+| 5   | «Esci», poi apre `/mappa`                                   | Dopo l'uscita si apre la pagina di benvenuto `/` (cambiato con la OMP-73); `/mappa` riporta su `/accesso?da=%2Fmappa` (3.a1) |
+| 6   | Accede come Paolo Ferri                                     | Si apre `/ausiliario`; il menu indica Ausiliario del Traffico e l'ente                                                       |
+| 7   | Apre `/mappa`                                               | Si apre `/accesso-negato`                                                                                                    |
+| 8   | Esce e accede come Luca Russo (disattivato)                 | Accesso negato con il messaggio dell'account disattivato (2.a2); nessuna sessione                                            |
 
 ### TS-09 · Accesso dell'Amministratore
 
@@ -321,12 +321,12 @@ La segnalazione nasce `Chiusa` e non compare sulla mappa delle segnalazioni; il 
 - **Precondizioni:** nessuna sessione; la variabile impostata da un PM.
 - **Passi ed esito atteso:**
 
-| #   | Passo                                                          | Esito atteso                                                                            |
-| :-- | :------------------------------------------------------------- | :-------------------------------------------------------------------------------------- |
-| 1   | Apre `/accesso` e accede con `marco.esposito@omnipark.example` | Si apre `/admin` con il titolo «Panoramica degli enti»; il menu indica «Amministratore» |
-| 2   | Guarda la riga del Comune di Gragnano                          | Stalli gestiti, soste attive e segnalazioni aperte sono numeri (UC_ADM_1 passo 4)       |
-| 3   | Apre `/mappa`, poi `/ausiliario`                               | Entrambe portano su `/accesso-negato`                                                   |
-| 4   | Torna su `/admin` e sceglie «Esci»                             | Si apre `/accesso`; aprendo `/admin` si torna su `/accesso?da=%2Fadmin`                 |
+| #   | Passo                                                          | Esito atteso                                                                                                     |
+| :-- | :------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- |
+| 1   | Apre `/accesso` e accede con `marco.esposito@omnipark.example` | Si apre `/admin` con il titolo «Panoramica degli enti»; il menu indica «Amministratore»                          |
+| 2   | Guarda la riga del Comune di Gragnano                          | Stalli gestiti, soste attive e segnalazioni aperte sono numeri (UC_ADM_1 passo 4)                                |
+| 3   | Apre `/mappa`, poi `/ausiliario`                               | Entrambe portano su `/accesso-negato`                                                                            |
+| 4   | Torna su `/admin` e sceglie «Esci»                             | Si apre la pagina di benvenuto `/` (cambiato con la OMP-73); aprendo `/admin` si torna su `/accesso?da=%2Fadmin` |
 
 ### TS-13 · Gestione dell'account di un Ausiliario
 

@@ -53,9 +53,10 @@ test("TS-09 · RF_AUTH_4 · accesso dell'Amministratore → panoramica degli ent
   await test.step("UC_AUTH_4 3.a1 · uscita → /admin non è più raggiungibile", async () => {
     await page.goto("/admin");
     await page.getByRole("button", { name: "Esci" }).click();
-    // Dopo «Esci» si arriva su /accesso, oppure su /accesso?da=%2Fadmin se un 401 delle richieste
-    // ancora in corso nella pagina vince la corsa con il redirect dell'uscita: entrambi corretti.
-    await expect(page).toHaveURL(/\/accesso(\?da=%2Fadmin)?$/);
+    // Dopo «Esci» si arriva sulla pagina di benvenuto «/» (cambiato con la OMP-73: prima /accesso),
+    // oppure su /accesso?da=%2Fadmin se un 401 delle richieste ancora in corso nella pagina vince la
+    // corsa con il redirect dell'uscita: entrambi corretti.
+    await expect(page).toHaveURL(/\/(accesso\?da=%2Fadmin)?$/);
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/accesso\?da=%2Fadmin$/);
   });
