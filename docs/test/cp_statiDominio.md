@@ -64,4 +64,4 @@ Note sui riferimenti:
 
 ## 6. Note
 
-- Il contrasto e la resa dei toni nel componente si verificano a mano e, in modo automatico, con COD-27.
+- Il contrasto e la resa dei toni nel componente si verificano a mano e con Lighthouse, nella verifica ridotta di NRF_USA_1 decisa dai PM (COD-27, Meeting n. 8); non ci sono verifiche automatiche dedicate.
